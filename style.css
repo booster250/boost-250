@@ -1,0 +1,171 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0b1120;
+  color: white;
+  line-height: 1.6;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 7%;
+  background: #111827;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  color: white;
+  font-size: 25px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.logo span {
+  color: #3b82f6;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: #60a5fa;
+}
+
+.nav-btn, .main-btn {
+  background: #2563eb;
+  color: white;
+  padding: 12px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+  display: inline-block;
+  font-weight: bold;
+}
+
+.hero {
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  padding: 70px 8%;
+  background: linear-gradient(120deg, #111827, #172554);
+}
+
+.hero-content {
+  max-width: 650px;
+}
+
+.tag {
+  color: #60a5fa;
+  font-weight: bold;
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 6vw, 58px);
+  line-height: 1.15;
+  margin: 20px 0;
+}
+
+.hero h1 span {
+  color: #3b82f6;
+}
+
+.hero-content > p:not(.tag) {
+  color: #cbd5e1;
+  margin-bottom: 28px;
+}
+
+.services {
+  padding: 80px 7%;
+  text-align: center;
+}
+
+.services h2, .about h2 {
+  font-size: 35px;
+  margin: 12px 0 35px;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 35px;
+}
+
+.service-card {
+  background: #172033;
+  border: 1px solid #26344d;
+  padding: 30px 20px;
+  border-radius: 14px;
+  transition: 0.3s;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+  border-color: #3b82f6;
+}
+
+.service-card h3 {
+  color: #60a5fa;
+  margin-bottom: 12px;
+}
+
+.service-card p, .about p {
+  color: #cbd5e1;
+}
+
+.about {
+  text-align: center;
+  padding: 70px 10%;
+  background: #111827;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  color: #94a3b8;
+  background: #080d18;
+}
+
+footer h2 {
+  color: white;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+  header {
+    justify-content: center;
+  }
+
+  nav {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .hero {
+    min-height: 420px;
+    padding: 55px 7%;
+  }
+}
