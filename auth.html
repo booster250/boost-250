@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | BOOST 250</title>
+  <title>Account | BOOST 250</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .auth-container {
@@ -16,15 +16,14 @@
       border: 1px solid #26344d;
     }
 
-    .auth-container h1 {
+    .auth-container h1,
+    .auth-container p {
       text-align: center;
-      margin-bottom: 10px;
     }
 
     .auth-container p {
-      text-align: center;
       color: #cbd5e1;
-      margin-bottom: 25px;
+      margin: 15px 0;
     }
 
     .auth-container input {
@@ -41,13 +40,22 @@
     .auth-container button {
       width: 100%;
       padding: 14px;
-      margin-top: 15px;
+      margin-top: 12px;
       background: #2563eb;
       color: white;
       border: none;
       border-radius: 8px;
       font-size: 16px;
       font-weight: bold;
+    }
+
+    .switch-btn {
+      background: transparent !important;
+      color: #60a5fa !important;
+    }
+
+    #message {
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
@@ -63,28 +71,39 @@
 
 <div class="auth-container">
 
-  <h1>Welcome Back!</h1>
-  <p>Access your BOOST 250 account.</p>
+  <h1 id="formTitle">Create Account</h1>
+  <p id="formDescription">Join BOOST 250 today.</p>
 
-  <form id="loginForm">
+  <form id="authForm">
+
     <input
       type="email"
+      id="email"
       placeholder="Email Address"
+      autocomplete="email"
       required
     >
 
     <input
       type="password"
-      placeholder="Password"
+      id="password"
+      placeholder="Password (at least 6 characters)"
+      autocomplete="new-password"
+      minlength="6"
       required
     >
 
-    <button type="submit">Login</button>
+    <button type="submit" id="submitBtn">
+      Create Account
+    </button>
+
   </form>
 
-  <p style="margin-top:25px">
-    New customer? Registration coming soon.
-  </p>
+  <button class="switch-btn" id="switchBtn" type="button">
+    Already have an account? Login
+  </button>
+
+  <p id="message" role="status"></p>
 
 </div>
 
@@ -92,6 +111,76 @@
   <h2>BOOST 250</h2>
   <p>Your Social Media Growth Partner.</p>
 </footer>
+
+<script type="module">
+  import { auth } from "./firebase.js";
+
+  import {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+  const form = document.getElementById("authForm");
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  const title = document.getElementById("formTitle");
+  const description = document.getElementById("formDescription");
+  const submitBtn = document.getElementById("submitBtn");
+  const switchBtn = document.getElementById("switchBtn");
+  const message = document.getElementById("message");
+
+  let isLogin = false;
+
+  switchBtn.addEventListener("click", () => {
+    isLogin = !isLogin;
+
+    title.textContent = isLogin ? "Welcome Back" : "Create Account";
+    description.textContent = isLogin
+      ? "Login to your BOOST 250 account."
+      : "Join BOOST 250 today.";
+
+    submitBtn.textContent = isLogin ? "Login" : "Create Account";
+
+    switchBtn.textContent = isLogin
+      ? "New customer? Create Account"
+      : "Already have an account? Login";
+
+    password.autocomplete = isLogin ? "current-password" : "new-password";
+    message.textContent = "";
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    message.textContent = "Please wait...";
+    submitBtn.disabled = true;
+
+    try {
+      if (isLogin) {
+        await signInWithEmailAndPassword(
+          auth,
+          email.value.trim(),
+          password.value
+        );
+
+        message.textContent = "Login successful!";
+      } else {
+        await createUserWithEmailAndPassword(
+          auth,
+          email.value.trim(),
+          password.value
+        );
+
+        message.textContent = "Account created successfully!";
+      }
+
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
 
 </body>
 </html>
