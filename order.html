@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Place an Order | BOOST 250</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .order-container {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 25px;
+      background: #172033;
+      color: white;
+      border-radius: 15px;
+      border: 1px solid #26344d;
+    }
+
+    .order-container h1,
+    .order-container > p {
+      text-align: center;
+    }
+
+    .order-container label {
+      display: block;
+      margin-top: 18px;
+      font-weight: bold;
+    }
+
+    .order-container input,
+    .order-container select,
+    .order-container textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0b1120;
+      color: white;
+      font-size: 15px;
+    }
+
+    .order-container button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 22px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #order-message {
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">BOOST <span>250</span></a>
+  <a href="dashboard.html" class="nav-btn">Dashboard</a>
+</header>
+
+<main class="order-container">
+
+  <h1>Place Your Order</h1>
+  <p>Tell us what marketing service you need.</p>
+
+  <form id="orderForm">
+
+    <label for="platform">Select Platform</label>
+    <select id="platform" required>
+      <option value="">Choose Platform</option>
+      <option>TikTok</option>
+      <option>Instagram</option>
+      <option>Facebook</option>
+      <option>YouTube</option>
+      <option>X (Twitter)</option>
+      <option>Telegram</option>
+    </select>
+
+    <label for="service">Select Service</label>
+    <select id="service" required>
+      <option value="">Choose Service</option>
+      <option>Content Creation</option>
+      <option>Social Media Management</option>
+      <option>Advertising Campaign</option>
+      <option>Content Strategy</option>
+      <option>Community Management</option>
+    </select>
+
+    <label for="accountLink">Page or Channel Link</label>
+    <input
+      type="url"
+      id="accountLink"
+      placeholder="https://..."
+      required
+    >
+
+    <label for="description">Describe Your Request</label>
+    <textarea
+      id="description"
+      rows="4"
+      placeholder="Tell us what you need..."
+      required
+    ></textarea>
+
+    <button type="submit" id="submitOrder">
+      Submit Order
+    </button>
+
+  </form>
+
+  <p id="order-message" role="status"></p>
+
+</main>
+
+<script type="module">
+  import { auth } from "./firebase.js";
+
+  import {
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  import app from "./firebase.js";
+
+  const db = getFirestore(app);
+  const form = document.getElementById("orderForm");
+  const message = document.getElementById("order-message");
+  const submitButton = document.getElementById("submitOrder");
+
+  let currentUser = null;
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      currentUser = user;
+    } else {
+      window.location.href = "auth.html";
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser) {
+      message.textContent = "Please login first.";
+      return;
+    }
+
+    submitButton.disabled = true;
+    message.textContent = "Submitting your request...";
+
+    try {
+      await addDoc(collection(db, "orders"), {
+        userId: currentUser.uid,
+        email: currentUser.email,
+        platform: document.getElementById("platform").value,
+        service: document.getElementById("service").value,
+        accountLink: document.getElementById("accountLink").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        status: "Pending",
+        createdAt: serverTimestamp()
+      });
+
+      message.textContent = "Your request was submitted successfully!";
+      form.reset();
+
+    } catch (error) {
+      message.textContent = "Error: " + error.message;
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
