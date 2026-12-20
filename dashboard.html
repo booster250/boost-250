@@ -165,8 +165,45 @@
         const service = document.createElement("p");
         service.textContent = "Service: " + (order.service || "Not specified");
 
-        const status = document.createElement("p");
-        status.textContent = "Status: " + (order.status || "Pending");
+        const status = document.createElement("h4");
+const currentStatus = order.status || "Pending";
+
+status.textContent = "Order Status: " + currentStatus;
+
+status.style.marginTop = "15px";
+
+const progress = document.createElement("div");
+
+progress.style.cssText = `
+  display: flex;
+  gap: 5px;
+  margin: 15px 0;
+`;
+
+const stages = ["Pending", "In Progress", "Completed"];
+
+stages.forEach((stage) => {
+  const step = document.createElement("div");
+
+  step.style.cssText = `
+    flex: 1;
+    height: 8px;
+    border-radius: 5px;
+    background: ${
+      stages.indexOf(stage) <= stages.indexOf(currentStatus)
+        ? "#16a34a"
+        : "#d1d5db"
+    };
+  `;
+
+  progress.appendChild(step);
+});
+
+const progressLabel = document.createElement("p");
+progressLabel.textContent =
+  currentStatus === "Cancelled"
+    ? "This order has been cancelled."
+    : "Track your order progress below.";
 
         const date = document.createElement("p");
         date.textContent = "Date: " +
@@ -174,7 +211,14 @@
             ? order.createdAt.toDate().toLocaleString()
             : "Not available");
 
-        card.append(platform, service, status, date);
+        card.append(
+  platform,
+  service,
+  status,
+  progress,
+  progressLabel,
+  date
+);
         ordersList.appendChild(card);
       });
 
