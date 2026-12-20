@@ -151,6 +151,10 @@
   const db = getFirestore(app);
 
   const message = document.getElementById("admin-message");
+const totalOrders = document.getElementById("total-orders");
+const pendingOrders = document.getElementById("pending-orders");
+const progressOrders = document.getElementById("progress-orders");
+const completedOrders = document.getElementById("completed-orders");
   const ordersList = document.getElementById("orders-list");
 
   let currentUser = null;
