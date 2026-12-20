@@ -203,7 +203,22 @@ const completedOrders = document.getElementById("completed-orders");
       }
 
       message.textContent = "Total orders: " + snapshot.size;
+let pending = 0;
+let inProgress = 0;
+let completed = 0;
 
+snapshot.forEach((orderDocument) => {
+  const status = orderDocument.data().status || "Pending";
+
+  if (status === "Pending") pending++;
+  if (status === "In Progress") inProgress++;
+  if (status === "Completed") completed++;
+});
+
+totalOrders.textContent = snapshot.size;
+pendingOrders.textContent = pending;
+progressOrders.textContent = inProgress;
+completedOrders.textContent = completed;
       snapshot.forEach((orderDocument) => {
 
         const order = orderDocument.data();
