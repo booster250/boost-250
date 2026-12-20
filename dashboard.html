@@ -87,21 +87,99 @@
 </section>
 </main>
 
+
 <script type="module">
   import { auth } from "./firebase.js";
+  import app from "./firebase.js";
+
   import {
     onAuthStateChanged,
     signOut
   } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
+  import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  const db = getFirestore(app);
+
+  const ordersButton = document.getElementById("viewOrders");
+  const ordersSection = document.getElementById("orders-section");
+  const ordersList = document.getElementById("orders-list");
+
+  let currentUser = null;
+
   onAuthStateChanged(auth, (user) => {
     if (user) {
+      currentUser = user;
+
       document.getElementById("user-email").textContent =
         "Logged in as: " + user.email;
+
       document.getElementById("profile-email").textContent =
         user.email;
     } else {
       window.location.href = "auth.html";
+    }
+  });
+
+  ordersButton.addEventListener("click", async () => {
+    if (!currentUser) {
+      ordersList.textContent = "Please wait for your account to load.";
+      ordersSection.style.display = "block";
+      return;
+    }
+
+    ordersSection.style.display = "block";
+    ordersList.textContent = "Loading your orders...";
+
+    try {
+      const ordersQuery = query(
+        collection(db, "orders"),
+        where("userId", "==", currentUser.uid)
+      );
+
+      const snapshot = await getDocs(ordersQuery);
+
+      ordersList.innerHTML = "";
+
+      if (snapshot.empty) {
+        ordersList.textContent = "You have no orders yet.";
+        return;
+      }
+
+      snapshot.forEach((orderDocument) => {
+        const order = orderDocument.data();
+
+        const card = document.createElement("div");
+        card.style.cssText =
+          "background:white;color:#14213d;padding:18px;margin:12px 0;border-radius:10px;";
+
+        const platform = document.createElement("h3");
+        platform.textContent = order.platform || "Not specified";
+
+        const service = document.createElement("p");
+        service.textContent = "Service: " + (order.service || "Not specified");
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + (order.status || "Pending");
+
+        const date = document.createElement("p");
+        date.textContent = "Date: " +
+          (order.createdAt?.toDate
+            ? order.createdAt.toDate().toLocaleString()
+            : "Not available");
+
+        card.append(platform, service, status, date);
+        ordersList.appendChild(card);
+      });
+
+    } catch (error) {
+      ordersList.textContent = "Could not load orders: " + error.message;
     }
   });
 
@@ -110,6 +188,7 @@
     window.location.href = "auth.html";
   });
 </script>
+
 
 </body>
 </html>
