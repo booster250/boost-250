@@ -57,6 +57,31 @@
       font-weight: bold;
     }
   </style>
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+  margin: 25px 0;
+}
+
+.stat-card {
+  background: white;
+  color: #14213d;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000015;
+}
+
+.stat-card h3 {
+  font-size: 16px;
+}
+
+.stat-card p {
+  font-size: 30px;
+  font-weight: bold;
+  color: #2563eb;
+  margin: 10px 0 0;
+}
 </head>
 
 <body>
@@ -75,7 +100,29 @@
   </section>
 
   <h2>All Customer Orders</h2>
+<section class="stats-grid">
 
+  <div class="stat-card">
+    <h3>Total Orders</h3>
+    <p id="total-orders">0</p>
+  </div>
+
+  <div class="stat-card">
+    <h3>Pending</h3>
+    <p id="pending-orders">0</p>
+  </div>
+
+  <div class="stat-card">
+    <h3>In Progress</h3>
+    <p id="progress-orders">0</p>
+  </div>
+
+  <div class="stat-card">
+    <h3>Completed</h3>
+    <p id="completed-orders">0</p>
+  </div>
+
+</section>
   <p id="admin-message">Checking admin access...</p>
 
   <div id="orders-list"></div>
