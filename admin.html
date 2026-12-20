@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOOST 250 | Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .admin-container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .admin-header {
+      background: #14213d;
+      color: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+    }
+
+    .order-card {
+      background: white;
+      color: #14213d;
+      padding: 20px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #00000015;
+    }
+
+    .order-card select {
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    .order-card button,
+    .admin-header button {
+      padding: 10px 16px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .admin-header button {
+      background: #e63946;
+    }
+
+    #admin-message {
+      margin: 15px 0;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">BOOST <span>250</span></a>
+  <a href="dashboard.html" class="nav-btn">Customer Dashboard</a>
+</header>
+
+<main class="admin-container">
+
+  <section class="admin-header">
+    <h1>BOOST 250 Admin Dashboard</h1>
+    <p>Manage and track customer orders.</p>
+    <button id="logout">Logout</button>
+  </section>
+
+  <h2>All Customer Orders</h2>
+
+  <p id="admin-message">Checking admin access...</p>
+
+  <div id="orders-list"></div>
+
+</main>
+
+<script type="module">
+
+  import { auth, default as app } from "./firebase.js";
+
+  import {
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    collection,
+    getDocs,
+    updateDoc
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  const db = getFirestore(app);
+
+  const message = document.getElementById("admin-message");
+  const ordersList = document.getElementById("orders-list");
+
+  let currentUser = null;
+
+  onAuthStateChanged(auth, async (user) => {
+
+    if (!user) {
+      window.location.href = "auth.html";
+      return;
+    }
+
+    currentUser = user;
+
+    try {
+
+      const adminRef = doc(db, "admins", user.uid);
+      const adminSnapshot = await getDoc(adminRef);
+
+      if (!adminSnapshot.exists() ||
+          adminSnapshot.data().role !== "admin") {
+
+        message.textContent = "Access denied. Admins only.";
+        return;
+      }
+
+      message.textContent = "Welcome, Admin!";
+      await loadOrders();
+
+    } catch (error) {
+      message.textContent = "Error checking admin access: " + error.message;
+    }
+
+  });
+
+  async function loadOrders() {
+
+    message.textContent = "Loading orders...";
+    ordersList.innerHTML = "";
+
+    try {
+
+      const snapshot = await getDocs(collection(db, "orders"));
+
+      if (snapshot.empty) {
+        message.textContent = "No customer orders found.";
+        return;
+      }
+
+      message.textContent = "Total orders: " + snapshot.size;
+
+      snapshot.forEach((orderDocument) => {
+
+        const order = orderDocument.data();
+
+        const card = document.createElement("div");
+        card.className = "order-card";
+
+        const title = document.createElement("h3");
+        title.textContent = order.platform || "Platform not specified";
+
+        const email = document.createElement("p");
+        email.textContent = "Customer: " + (order.email || "Unknown");
+
+        const service = document.createElement("p");
+        service.textContent = "Service: " + (order.service || "Unknown");
+
+        const description = document.createElement("p");
+        description.textContent = "Request: " + (order.description || "");
+
+        const statusText = document.createElement("p");
+        statusText.textContent = "Current status: " + (order.status || "Pending");
+
+        const date = document.createElement("p");
+        date.textContent = "Date: " +
+          (order.createdAt?.toDate
+            ? order.createdAt.toDate().toLocaleString()
+            : "Not available");
+
+        const statusSelect = document.createElement("select");
+
+        ["Pending", "In Progress", "Completed", "Cancelled"]
+          .forEach((status) => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+
+            if (status === order.status) {
+              option.selected = true;
+            }
+
+            statusSelect.appendChild(option);
+          });
+
+        const updateButton = document.createElement("button");
+        updateButton.textContent = "Update Status";
+
+        updateButton.addEventListener("click", async () => {
+
+          updateButton.disabled = true;
+
+          try {
+
+            await updateDoc(
+              doc(db, "orders", orderDocument.id),
+              { status: statusSelect.value }
+            );
+
+            statusText.textContent =
+              "Current status: " + statusSelect.value;
+
+            message.textContent = "Order status updated successfully!";
+
+          } catch (error) {
+
+            message.textContent =
+              "Could not update order: " + error.message;
+
+          } finally {
+            updateButton.disabled = false;
+          }
+
+        });
+
+        card.append(
+          title,
+          email,
+          service,
+          description,
+          statusText,
+          date,
+          statusSelect,
+          updateButton
+        );
+
+        ordersList.appendChild(card);
+
+      });
+
+    } catch (error) {
+      message.textContent = "Could not load orders: " + error.message;
+    }
+
+  }
+
+  document.getElementById("logout").addEventListener("click", async () => {
+    await signOut(auth);
+    window.location.href = "auth.html";
+  });
+
+</script>
+
+</body>
+</html>
