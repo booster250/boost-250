@@ -175,7 +175,11 @@ setTimeout(() => {
           password.value
         );
 
-        message.textContent = "Account created successfully!";
+        message.textContent = "Account created successfully! Redirecting...";
+
+setTimeout(() => {
+  window.location.href = "dashboard.html";
+}, 1000);
       }
 
     } catch (error) {
