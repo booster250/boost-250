@@ -144,7 +144,24 @@
   const form = document.getElementById("orderForm");
   const message = document.getElementById("order-message");
   const submitButton = document.getElementById("submitOrder");
+const platformSelect = document.getElementById("platform");
 
+const selectedPlatform = new URLSearchParams(window.location.search)
+  .get("platform");
+
+const allowedPlatforms = [
+  "TikTok",
+  "Instagram",
+  "Facebook",
+  "YouTube",
+  "X",
+  "Telegram"
+];
+
+if (allowedPlatforms.includes(selectedPlatform)) {
+  platformSelect.value =
+    selectedPlatform === "X" ? "X (Twitter)" : selectedPlatform;
+}
   let currentUser = null;
 
   onAuthStateChanged(auth, (user) => {
