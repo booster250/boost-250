@@ -168,6 +168,7 @@
 
   // Save profile
   document.getElementById("save-profile").addEventListener("click", async () => {
+  alert("Save Profile button clicked!"); 
     if (!currentUser) {
       profileMessage.textContent = "Please login first.";
       return;
