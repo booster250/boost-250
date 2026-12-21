@@ -186,6 +186,7 @@
       const profileRef = doc(db, "profiles", currentUser.uid);
 
       await setDoc(profileRef, {
+     console.log("Saving profile:", fullName, phone);
         fullName: fullName,
         phone: phone,
         email: currentUser.email
