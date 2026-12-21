@@ -139,6 +139,34 @@ const profilePhone = document.getElementById("profile-phone");
 const profileMessage = document.getElementById("profile-message");
 
 document.getElementById("edit-profile").addEventListener("click", async () => {
+document.getElementById("save-profile").addEventListener("click", async () => {
+  if (!currentUser) {
+    profileMessage.textContent = "Please login first.";
+    return;
+  }
+
+  const fullName = profileName.value.trim();
+  const phone = profilePhone.value.trim();
+
+  if (!fullName || !phone) {
+    profileMessage.textContent = "Please fill in all fields.";
+    return;
+  }
+
+  try {
+    const profileRef = doc(db, "profiles", currentUser.uid);
+
+    await setDoc(profileRef, {
+      fullName: fullName,
+      phone: phone,
+      email: currentUser.email
+    });
+
+    profileMessage.textContent = "Profile saved successfully!";
+  } catch (error) {
+    profileMessage.textContent = "Error saving profile: " + error.message;
+  }
+});
   profileSection.style.display = "block";
   profileMessage.textContent = "Loading profile...";
 
