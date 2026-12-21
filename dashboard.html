@@ -133,7 +133,35 @@
   const ordersList = document.getElementById("orders-list");
 
   let currentUser = null;
+const profileSection = document.getElementById("profile-section");
+const profileName = document.getElementById("profile-name");
+const profilePhone = document.getElementById("profile-phone");
+const profileMessage = document.getElementById("profile-message");
 
+document.getElementById("edit-profile").addEventListener("click", async () => {
+  profileSection.style.display = "block";
+  profileMessage.textContent = "Loading profile...";
+
+  if (!currentUser) {
+    profileMessage.textContent = "Please wait for your account to load.";
+    return;
+  }
+
+  try {
+    const profileRef = doc(db, "profiles", currentUser.uid);
+    const profileSnapshot = await getDoc(profileRef);
+
+    if (profileSnapshot.exists()) {
+      const profile = profileSnapshot.data();
+      profileName.value = profile.fullName || "";
+      profilePhone.value = profile.phone || "";
+    }
+
+    profileMessage.textContent = "";
+  } catch (error) {
+    profileMessage.textContent = "Could not load profile: " + error.message;
+  }
+});
   onAuthStateChanged(auth, (user) => {
     if (user) {
       currentUser = user;
