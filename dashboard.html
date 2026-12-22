@@ -167,8 +167,9 @@
   });
 
   // Save profile
+  
+  // Save profile
   document.getElementById("save-profile").addEventListener("click", async () => {
-  alert("Save Profile button clicked!"); 
     if (!currentUser) {
       profileMessage.textContent = "Please login first.";
       return;
@@ -185,8 +186,9 @@
     try {
       const profileRef = doc(db, "profiles", currentUser.uid);
 
+      console.log("Saving profile:", fullName, phone);
+
       await setDoc(profileRef, {
-     console.log("Saving profile:", fullName, phone);
         fullName: fullName,
         phone: phone,
         email: currentUser.email
@@ -194,9 +196,11 @@
 
       profileMessage.textContent = "Profile saved successfully!";
     } catch (error) {
+      console.error("Profile save error:", error);
       profileMessage.textContent = "Error saving profile: " + error.message;
     }
   });
+
 
   onAuthStateChanged(auth, (user) => {
     if (user) {
